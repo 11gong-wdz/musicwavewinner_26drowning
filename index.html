@@ -143,31 +143,34 @@ const PRIZES = {
   near:   { name: "뮤웨 아차상",          tag: "추첨", items: "포메님 2장 + 멍님 2장 = 4장" },
   limited:{ name: "다계정 개근 감사 선물", tag: "증정", items: "멍님 스티커 3장 + 포메님 스티커 3장 = 6장" }
 };
-const SHIP = "1월 중 준등기로 발송 예정입니다.";
+const THANKS = "다시 한번 드라우닝 연간 1위 위한 뮤직웨이브 이벤트에\n참여해주셔서 감사합니다.\n새해 복 많이 받으세요!";
+const WIN_MSG  = "1월 중 배송될 예정입니다.\n" + THANKS;
+const LOSE_MSG = "아쉽지만, 미당첨 입니다.\n" + THANKS;
 const RESULTS = {
   1: { type: "t-win",  icon: "🏆", badge: "다계정 & 개근상",
        title: "축하합니다!\n다계정 & 개근상에 당첨되셨습니다!",
        prizes: ["multi"],
-       msg: SHIP },
+       msg: WIN_MSG },
   2: { type: "t-lose", icon: "🎧", badge: "다계정 & 개근상 미당첨",
        title: "아쉽게도 다계정 & 개근상 추첨에는\n당첨되지 않으셨습니다.",
-       prizes: ["attend"],
-       msg: "개근상 경품은 그대로 받으실 수 있어요.\n" + SHIP },
+       msg: LOSE_MSG },
   3: { type: "t-win",  icon: "🎉", badge: "개근상",
        title: "축하합니다!\n개근상에 당첨되셨습니다!",
        prizes: ["attend"],
-       msg: "12/7 ~ 12/18 모두 출석해 주셔서 감사합니다.\n" + SHIP },
+       msg: WIN_MSG },
   4: { type: "t-near", icon: "🎵", badge: "아차상",
        title: "아차상에 당첨되셨습니다!",
        prizes: ["near"],
-       msg: "아쉽게 개근은 놓치셨지만 꾸준한 참여에 감사드립니다.\n" + SHIP },
+       msg: WIN_MSG },
   5: { type: "t-lose", icon: "📝", badge: "구글폼 미접수",
        title: "구글폼 접수 내역이\n확인되지 않습니다.",
-       msg: "구글폼이 접수되지 않아 추첨 대상에서 제외되었습니다." },
+       msg: "구글폼이 접수되지 않아 추첨 대상에서 제외되었습니다.\n" + LOSE_MSG },
   6: { type: "t-near", icon: "💌", badge: "다계정 개근 · 한정수량 미당첨",
        title: "다계정으로 개근하셨지만\n한정수량으로 아쉽게 미당첨되셨습니다.",
-       prizes: ["limited"],
-       msg: "대신 감사의 마음을 담아\n멍님 스티커 3장 + 포메님 스티커 3장 = 6장을 증정해 드릴 예정입니다.\n" + SHIP }
+       msg: LOSE_MSG },
+  7: { type: "t-lose", icon: "🎵", badge: "아차상 미당첨",
+       title: "아차상 대상자이시지만\n아쉽게 추첨에서 미당첨되셨습니다.",
+       msg: LOSE_MSG }
 };
 const NOT_FOUND = { type: "t-none", icon: "🔍", badge: "이벤트 응모 내역 없음",
   title: "혹시 구글폼 접수를 하지 않으셨나요?",
@@ -184,7 +187,8 @@ const WINNERS = {
   "bf5f62e120e3ef373368de8d6e87ccd6153d46f63f055aa42d6285044fa86539": 2,
   "c9e7e1a01da2ea3cbb0c05cdb54aa19b6ec2901afa7559bf67d3f04c0131f7b1": 4,
   "baff6b064e7b67aba04f26e8cf368c05a9658ddb70a5fdf3aeadbde647615775": 5,
-  "b3b412805c3971421b37b6f012ee1f4354ca17a8c3c9b96e0393df1970f6fcee": 6
+  "b3b412805c3971421b37b6f012ee1f4354ca17a8c3c9b96e0393df1970f6fcee": 6,
+  "3837c05bda3adf424a367377481018ea114c2ca5f3196cdc177a5a35c670c913": 7
 };
 
 /* ===================================================================== */
