@@ -1,91 +1,292 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>뮤직웨이브 출석체크 이벤트 당첨자</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>뮤직웨이브 출석체크 개근 이벤트 당첨 확인하기</title>
 <style>
-  :root{--bg:#f5f5f4;--card:#fff;--ink:#111;--sub:#6b6b6b;--line:#e4e4e2;--accent:#111;--win:#0a7d45;--winbg:#eaf7f0}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 28px}
-  h1{font-size:24px;margin:0 0 8px;letter-spacing:-.02em}
-  .sub{color:var(--sub);font-size:14px;line-height:1.55;margin:0 0 24px}
-  label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
-  input{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;background:#fafafa}
-  input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
-  button{width:100%;font:inherit;font-size:16px;font-weight:700;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
-  button:disabled{opacity:.5;cursor:wait}
-  .result{margin-top:20px;padding:20px;border-radius:14px;display:none;white-space:pre-line;line-height:1.6;font-size:15px}
-  .result.show{display:block}
-  .result.win{background:var(--winbg);color:var(--win)}
-  .result.lose{background:#f3f3f2;color:#444}
-  .result h2{margin:0 0 10px;font-size:18px}
-  .cat{display:inline-block;background:#fff;border:1px solid #bfe6d0;border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font-weight:700;color:var(--win)}
-  .note{margin-top:12px;color:#2f5f46;font-size:14px;white-space:pre-line}
-  .foot{margin-top:24px;color:var(--sub);font-size:13px;text-align:center}
-  .foot a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    background: linear-gradient(160deg, #060d22 0%, #0c1a3e 50%, #0a2547 100%);
+    background-attachment: fixed;
+    color: #fff;
+    padding: 24px 16px;
+  }
+  main { width: 100%; max-width: 440px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  .eq { display: flex; justify-content: center; align-items: flex-end; gap: 5px; height: 44px; margin-bottom: 18px; }
+  .eq span {
+    width: 7px; border-radius: 4px;
+    background: linear-gradient(to top, #00cd3c, #39ff7a);
+    box-shadow: 0 0 6px rgba(57,255,122,.7), 0 0 14px rgba(0,205,60,.45);
+    animation: bounce 1.1s ease-in-out infinite;
+  }
+  .eq span:nth-child(1){animation-delay:-.9s} .eq span:nth-child(2){animation-delay:-.3s}
+  .eq span:nth-child(3){animation-delay:-.6s} .eq span:nth-child(4){animation-delay:-.1s}
+  .eq span:nth-child(5){animation-delay:-.75s} .eq span:nth-child(6){animation-delay:-.45s}
+  .eq span:nth-child(7){animation-delay:-.2s}
+  @keyframes bounce { 0%,100%{height:10px} 50%{height:44px} }
+
+  h1 { text-align: center; font-size: 1.55rem; line-height: 1.4; font-weight: 800; letter-spacing: -0.02em; }
+  h1 .brand {
+    display: block; font-size: 1.05rem; font-weight: 800; letter-spacing: .12em; margin-bottom: 6px;
+    color: #39ff7a;
+    text-shadow: 0 0 6px rgba(57,255,122,.75), 0 0 16px rgba(0,205,60,.55), 0 0 30px rgba(0,205,60,.35);
+  }
+  .sub { text-align: center; color: #bcc8e6; font-size: .9rem; line-height: 1.6; margin: 10px 0 26px; word-break: keep-all; }
+  .sub-note { font-size: .8rem; color: #94a3c4; }
+
+  .card {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(10px);
+    border-radius: 20px; padding: 26px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 7px; color: #dfe6f7; }
+  input {
+    width: 100%; padding: 14px 15px; font-size: 1rem; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: #fff;
+    outline: none; transition: border-color .2s; font-family: inherit;
+  }
+  input::placeholder { color: #7f8fb3; }
+  input:focus { border-color: #ff8bc0; }
+  .field + .field { margin-top: 16px; }
+  .err { color: #ffb4b4; font-size: .85rem; min-height: 1.2em; margin-top: 12px; }
+  button {
+    width: 100%; margin-top: 8px; padding: 15px; font-size: 1.05rem; font-weight: 700;
+    border: 0; border-radius: 12px; cursor: pointer; color: #2a1640; font-family: inherit;
+    background: linear-gradient(90deg, #ff8bc0, #ffd36e);
+    transition: transform .1s, opacity .2s;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .6; cursor: default; }
+  button.ghost { background: rgba(255,255,255,.12); color: #fff; }
+
+  .result { text-align: center; display: none; }
+  .result.show { display: block; animation: pop .4s ease; }
+  @keyframes pop { from{opacity:0; transform:translateY(10px) scale(.97)} to{opacity:1; transform:none} }
+  .result .icon { font-size: 3.2rem; margin-bottom: 8px; }
+  .result .who { color: #bcc8e6; font-size: .92rem; margin-bottom: 14px; }
+  .badge {
+    display: inline-block; padding: 7px 16px; border-radius: 999px; font-weight: 800; font-size: 1.05rem; margin-bottom: 14px;
+  }
+  .result h2 { font-size: 1.3rem; line-height: 1.45; margin-bottom: 10px; }
+  .result p.msg { color: #d6def2; font-size: .93rem; line-height: 1.65; margin-bottom: 22px; white-space: pre-line; }
+
+  .prizes { margin: 6px 0 18px; display: grid; gap: 10px; text-align: left; }
+  .prize { background: rgba(0,0,0,.28); border: 1px solid rgba(255,211,110,.35); border-radius: 14px; padding: 13px 15px; }
+  .prize-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .prize-name { font-weight: 800; font-size: .95rem; color: #ffd36e; }
+  .prize-tag { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; white-space: nowrap; }
+  .prize-items { font-size: .92rem; color: #fff; line-height: 1.5; }
+
+  .t-win .badge { background: linear-gradient(90deg,#ff8bc0,#ffd36e); color: #2a1640; }
+  .t-near .badge { background: #8fd3ff; color: #0f2b45; }
+  .t-lose .badge { background: rgba(255,255,255,.16); color: #fff; }
+  .t-none .badge { background: #ffb4b4; color: #4a1010; }
+
+  .notice { margin-top: 18px; font-size: .78rem; color: #94a3c4; line-height: 1.6; text-align: center; }
+  footer { margin-top: 30px; font-size: .82rem; color: #7f8fb3; text-align: center; }
+
+  .confetti { position: fixed; top: -12px; width: 9px; height: 14px; pointer-events: none; z-index: 10; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
 </style>
 </head>
 <body>
-<main class="card">
-  <h1 id="t"></h1>
-  <p class="sub" id="s"></p>
-  <form id="f" autocomplete="off">
-    <label for="nick">닉네임</label>
-    <input id="nick" required maxlength="50" placeholder="이벤트 참여 시 입력한 닉네임">
-    <label for="p4">전화번호 뒷 4자리</label>
-    <input id="p4" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234">
-    <button id="b" type="submit">조회하기</button>
-  </form>
-  <div class="result" id="r" aria-live="polite"></div>
-  <p class="foot" id="ft"></p>
+<main>
+  <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <h1><span class="brand">MUSIC WAVE</span>뮤직웨이브 출석체크 개근 이벤트<br>당첨 확인하기</h1>
+  <p class="sub">구글폼에 입력하신 성함과 전화번호 뒤 4자리를 입력해주세요.<br><span class="sub-note">(12/19~12/20 구글폼 미접수자는 당첨에서 자동 제외됩니다.)</span></p>
+
+  <section class="card" id="formCard">
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="name">이름</label>
+        <input id="name" type="text" placeholder="예) 조승연" autocomplete="off" maxlength="20">
+      </div>
+      <div class="field">
+        <label for="phone">전화번호 뒤 4자리</label>
+        <input id="phone" type="tel" inputmode="numeric" placeholder="예) 0805" maxlength="4" autocomplete="off">
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button type="submit" id="btn">당첨 확인하기</button>
+    </form>
+  </section>
+
+  <section class="card result" id="resultCard" aria-live="polite">
+    <div class="icon" id="rIcon"></div>
+    <div class="who" id="rWho"></div>
+    <div class="badge" id="rBadge"></div>
+    <h2 id="rTitle"></h2>
+    <div class="prizes" id="rPrizes"></div>
+    <p class="msg" id="rMsg"></p>
+    <button type="button" class="ghost" id="back">다시 조회하기</button>
+  </section>
+
+  <p class="notice">입력하신 정보는 저장되거나 전송되지 않으며,<br>이 기기 안에서만 당첨 여부를 확인하는 데 사용됩니다.</p>
 </main>
+
+<footer>ⓒ드라우닝이벤트팀</footer>
+
 <script>
-const DATA = {"salt": "oK6yzxQXi9/X8ZLvJjw7kw==", "iter": 150000, "r": {"01a47e3058fef74103793b0caeb8dd73": ["AjulT4JHHbsiUrqF", "nt3BlrdPPWjRsyEm+5SJUF+uTY6pRDZAKCGpLDMEoYUzcUzlCjo/9PEUwC4se1MtUIcfD/ByV0rpvoB+Raz6w3qNdUyZNAhLr9CJvXRbHa8iMgM="], "0face18478909e7f530e5aa0c33dd49b": ["oXbHHJ+ObES2L7fY", "ntW1GbSAcxN3Jhv0jYP+1dgeiWnFH5EmmfSLOB+ZDaAdarc7PIRvCV2y0dNr4+sW9TjsTgSU6SuUnwjJE2mDpTyPrrtZRfNzptVrHLdQolbB2DcgIcW7dz1UFHFfBqEZxRRw3b8gpx8Lzuqzu9hF5c8iOetVVJ1Io90wWj5E6EN+AInqh5k="], "43f709177ee7d80c82de827b397f6f76": ["VUlv3H5lUJM9LCx0", "IxMgHXCS5xkUZdQOETmLUlHv5W6zzLnBcIxCbLdf+RDD08lhlO23JaR+z6p2h1GSr22tuHgIkHOalUFQ9zWqrIMbRhEdaAXRrmglGZZMpA=="], "44fef658a6c78d615dbadacd97db0abf": ["zC8KJN0onzfizhx1", "rxb0j9wUlA6Y4Hvp2DFfDTtPeFYMyZ6Kef/5/4dfo+ojOksCEyKtrs6f5rQmjfsvNPcTd87F7e5ozklVajpQlwzM"], "6ccd554567a0c930829c7bd4b6acd0be": ["J0djb849aLMXXKIk", "UyZen+REFA/P1hSJbuCQuP5411SQ8t+Wt8TLrW/aUaYsICKD3zYBt8L4OV2cpltW7lyD1pAiWYmf9KAHJMO1hk289g=="], "72c77012158ed35365a19111f11e7f7e": ["0+B7X9OeYoFS+oNe", "Mi/Rfh9CqZMcRbxnhd7xzeeHI+Vtp5GdNRv5p7LHy+L09rtWWCeM+VFmIbqzs4S8FaMRQld2C046TsU47xPaha13"], "7b7c898ced64b3e63225a210e94b8c19": ["VuGx9e6R4fbkGtxr", "+sCX3YfwV1COjnWxZcbcbRk299lTl22OE8vbGRUIQYGip52aS/nW/PahWmokQr2Vf7bo1V787YjHYktsTMtae8bMdQZ2ER5nsXhSxco="], "7cb3d4a36ee57f79cc011b25cf4df029": ["CZZWWeohBYsNbxI/", "1NfMQwAiVcJEU8gPfxFoj+MUHpAFXYKC+cFa1GjIxw27LxkVlMGz2Y1iA/9HpVLXaZRQScXxGeKTO9qVKVhGUbPzpfQpPkoqREad+A=="], "a2acaed8a4caea79567a055d49b8c2a2": ["I757JGdJxalSbiz6", "pJ/Wf+oi3VZvAPg46fPKAm1jAuGRECVncg5C8DEnimay7UqvMLVsvKHOr0Z4QQa0sg+zi3gLPZOct5Ocrmsia2Xa"], "ac23d18574c2891030699c44844fde9a": ["QnVcgSrt4/9Kd3tZ", "l4+k0sSaK+LQy97WWualgoog0jCX/boHvghwdnHZhXT9BEz8gGWlp+UGJoXtsX7S9Du6TeZCYieGXT9g3xr6xNoz"], "ac937cdf30cbe6ce355de484183409f2": ["71wGaLWpr02eBBvw", "Fq+ZwFQLjnhUdTPgpBUq/NYIpImMo3L6Pva0CElZ9LnrDKvihuLMjzD5tiKfMt64S7xhcDa82C+682gNjs1nMz2f9gjHfuoegk/DzY+s1WDY4A=="], "c880a7bbdaba70030645a24fe75558b9": ["RFXpS8uvWpxGN/9b", "A3SKECNF+jyTKqXPP4KT2ljXOCo1XlZTbkudkCqW41sFo1rruDZLhGc90iIRpOGKY8/Zp6k3lR6Fax6FNX+Xk0FK"], "d28cf251c53480f15f47c49d60646737": ["eKCgGZEucCkDtaim", "18XNbPRp+4X1vjRVW8X7Njwz13ixLl/tJpiUQFx9cYJatFGirlRN7k6lifXZFzes9Az5omcI3gaQ8E2gqWdEhA9bDbV4iHKU64UEOZxtbGBsyjoRL4iEpuLy9FqIsF0x5d49j2o0ig=="], "d311103e928c23104f1938c743866e79": ["EuPfwFXTc4K+BUkE", "O2+wamX4DgUlk+PlTYbkIyC5R/f2NQLko4nS+yb2TEWLTWyft5VOWsWfhdzC8bsb6LHwL0i0iQuJ0m+p9Ytm/4LEPQaC7I1PxsxOOygrmf8="], "e15ceddde4a699885dd3b2b2483393e9": ["LH4lqBBa3NkGYWCL", "N7YzeokvEY1nBxK5PcSwhSxoK/26clEo1hz7N0p7Eebzf+MF2SXe2qukceaHEevEX9sDL0/oxDwhTSdSo3LlhMV/XEt8rAnmhMLFXxDvKdDg"], "ee5948e27bbed9af32ef11e4625e2973": ["4A4vu+q6eOeQhuvW", "WnHi/NC7tBXrnbvr599IpqreIFeNbB8XCQLZ2KfhGV0XhBbS3OaAqYANU9kaQQsSknhMHAi88BA5KMdZ8HblEyUw8D0bFPO80QibaFdaH07t"]}};
-const CFG = {"title": "뮤직웨이브 출석체크 이벤트 당첨자", "subtitle": "닉네임과 전화번호 뒷 4자리를 입력하면 당첨 여부를 확인할 수 있어요.", "win_title": "축하해요! 당첨되었어요 🎉", "win_note": "1월 1주차 내 구글폼에 입력해주신 주소로 발송될 예정입니다.\n이벤트에 참여해주셔서 감사합니다.", "lose_text": "아쉽게도 입력하신 정보로 확인된 당첨 내역이 없어요.\n드라우닝 연간 1위를 위해 애써주셔서 감사합니다.", "footer": "드라우닝이벤트팀 오픈카톡", "footer_url": "https://open.kakao.com/me/26_drowning"};
+/* =====================================================================
+   1) 결과 문구 설정 — 원하는 대로 자유롭게 수정하세요.
+   ===================================================================== */
+const PRIZES = {
+  multi:  { name: "다계정 & 뮤웨 개근상", tag: "추첨", items: "무디 싱봉커버/포카 중 1종 + 스티커 2종 4장" },
+  attend: { name: "뮤웨 개근상",          tag: "전원", items: "포메님 3장 + 멍님 3장 = 6장" },
+  near:   { name: "뮤웨 아차상",          tag: "추첨", items: "포메님 2장 + 멍님 2장 = 4장" },
+  limited:{ name: "다계정 개근 감사 선물", tag: "증정", items: "멍님 스티커 3장 + 포메님 스티커 3장 = 6장" }
+};
+const SHIP = "1월 중 준등기로 발송 예정입니다.";
+const RESULTS = {
+  1: { type: "t-win",  icon: "🏆", badge: "다계정 & 개근상",
+       title: "축하합니다!\n다계정 & 개근상에 당첨되셨습니다!",
+       prizes: ["multi"],
+       msg: SHIP },
+  2: { type: "t-lose", icon: "🎧", badge: "다계정 & 개근상 미당첨",
+       title: "아쉽게도 다계정 & 개근상 추첨에는\n당첨되지 않으셨습니다.",
+       prizes: ["attend"],
+       msg: "개근상 경품은 그대로 받으실 수 있어요.\n" + SHIP },
+  3: { type: "t-win",  icon: "🎉", badge: "개근상",
+       title: "축하합니다!\n개근상에 당첨되셨습니다!",
+       prizes: ["attend"],
+       msg: "12/7 ~ 12/18 모두 출석해 주셔서 감사합니다.\n" + SHIP },
+  4: { type: "t-near", icon: "🎵", badge: "아차상",
+       title: "아차상에 당첨되셨습니다!",
+       prizes: ["near"],
+       msg: "아쉽게 개근은 놓치셨지만 꾸준한 참여에 감사드립니다.\n" + SHIP },
+  5: { type: "t-lose", icon: "📝", badge: "구글폼 미접수",
+       title: "구글폼 접수 내역이\n확인되지 않습니다.",
+       msg: "구글폼이 접수되지 않아 추첨 대상에서 제외되었습니다." },
+  6: { type: "t-near", icon: "💌", badge: "다계정 개근 · 한정수량 미당첨",
+       title: "다계정으로 개근하셨지만\n한정수량으로 아쉽게 미당첨되셨습니다.",
+       prizes: ["limited"],
+       msg: "대신 감사의 마음을 담아\n멍님 스티커 3장 + 포메님 스티커 3장 = 6장을 증정해 드릴 예정입니다.\n" + SHIP }
+};
+const NOT_FOUND = { type: "t-none", icon: "🔍", badge: "이벤트 응모 내역 없음",
+  title: "혹시 구글폼 접수를 하지 않으셨나요?",
+  msg: "다시 한번 이름과 전화번호 뒤 4자리를 확인해 주세요.\n(이름은 구글폼에 입력하신 그대로 입력해 주세요.)\n\n혹시 오류가 있다면 드라우닝이벤트팀 오픈카톡 또는\nx, 베리즈, 인스타그램에 댓글 또는 DM 보내주세요!" };
+
+/* =====================================================================
+   2) 당첨자 명단 — 개인정보 보호를 위해 이름/번호 대신 해시값만 저장합니다.
+      "당첨자등록도구.html"로 만든 결과를 아래에 통째로 붙여넣으세요.
+   ===================================================================== */
+const SALT = "musicwave-attend-2026";
+const WINNERS = {
+  "bbe65733e32a8619bd19d67d581f7a0831c07eb4c6d23d18adf7d800fe15947a": 1,
+  "3731ad97662651729e058bc7088705907641c5d38c3a72a9a9b69bedcccc6a8a": 3,
+  "bf5f62e120e3ef373368de8d6e87ccd6153d46f63f055aa42d6285044fa86539": 2,
+  "c9e7e1a01da2ea3cbb0c05cdb54aa19b6ec2901afa7559bf67d3f04c0131f7b1": 4,
+  "baff6b064e7b67aba04f26e8cf368c05a9658ddb70a5fdf3aeadbde647615775": 5,
+  "b3b412805c3971421b37b6f012ee1f4354ca17a8c3c9b96e0393df1970f6fcee": 6
+};
+
+/* ===================================================================== */
 const $ = id => document.getElementById(id);
-$("t").textContent = CFG.title; $("s").textContent = CFG.subtitle; if (CFG.footer_url && CFG.footer_url.startsWith("https://")) { const a = document.createElement("a"); a.href = CFG.footer_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = CFG.footer; $("ft").append(a); } else { $("ft").textContent = CFG.footer; }
-const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
-const salt = ub(DATA.salt);
+const normName = s => s.normalize("NFC").replace(/\s+/g, "");
 
-$("p4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
-
-$("f").addEventListener("submit", async e => {
-  e.preventDefault();
-  const nick = $("nick").value.replace(/\s+/g, "").toLowerCase();
-  const p4 = $("p4").value.replace(/\D/g, "");
-  const r = $("r");
-  if (!nick || p4.length !== 4) return;
-  $("b").disabled = true; $("b").textContent = "확인 중…";
-  let res = null;
-  try {
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(nick + "|" + p4), "PBKDF2", false, ["deriveBits"]);
-    const dk = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: DATA.iter}, base, 384));
-    const rec = DATA.r[hex(dk.slice(0, 16))];
-    if (rec) {
-      const k = await crypto.subtle.importKey("raw", dk.slice(16, 48), "AES-GCM", false, ["decrypt"]);
-      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: ub(rec[0])}, k, ub(rec[1]));
-      res = JSON.parse(new TextDecoder().decode(pt));
-    }
-  } catch (err) { res = null; }
-  r.replaceChildren(); r.className = "result show";
-  if (res) {
-    r.classList.add("win");
-    const h = document.createElement("h2"); h.textContent = CFG.win_title; r.append(h);
-    const who = document.createElement("div"); who.textContent = res.nick + " 님 당첨 부문"; r.append(who);
-    const cats = document.createElement("div");
-    [...new Set(res.cats)].forEach(c => { const s = document.createElement("span"); s.className = "cat"; s.textContent = c; cats.append(s); });
-    r.append(cats);
-    [CFG.win_note, ...res.notes].filter(Boolean).forEach(t => { const n = document.createElement("div"); n.className = "note"; n.textContent = t; r.append(n); });
-  } else {
-    r.classList.add("lose"); r.textContent = CFG.lose_text;
+async function sha256(text) {
+  const data = new TextEncoder().encode(text);
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  $("b").disabled = false; $("b").textContent = "조회하기";
+  return sha256js(data);
+}
+function sha256js(bytes) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const len = bytes.length, total = ((len + 9 + 63) >> 6) << 6, m = new Uint8Array(total);
+  m.set(bytes); m[len] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(total - 4, len * 8); dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+  const w = new Uint32Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = r(w[i-15],7) ^ r(w[i-15],18) ^ (w[i-15] >>> 3), s1 = r(w[i-2],17) ^ r(w[i-2],19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e,6) ^ r(e,11) ^ r(e,25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a,2) ^ r(a,13) ^ r(a,22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = [a,b,c,d,e,f,g,h].map((v, i) => (H[i] + v) | 0);
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+$("phone").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = normName($("name").value);
+  const phone = $("phone").value.trim();
+  $("err").textContent = "";
+  if (!name) { $("err").textContent = "이름을 입력해 주세요."; $("name").focus(); return; }
+  if (!/^\d{4}$/.test(phone)) { $("err").textContent = "전화번호 뒤 4자리를 숫자로 입력해 주세요."; $("phone").focus(); return; }
+
+  $("btn").disabled = true; $("btn").textContent = "확인 중…";
+  const hash = await sha256(SALT + "|" + name + "|" + phone);
+  await new Promise(r => setTimeout(r, 600));
+  $("btn").disabled = false; $("btn").textContent = "당첨 확인하기";
+
+  const code = WINNERS[hash];
+  show(RESULTS[code] || NOT_FOUND, name, phone);
 });
+
+function show(r, name, phone) {
+  const card = $("resultCard");
+  card.className = "card result show " + r.type;
+  $("rIcon").textContent = r.icon;
+  $("rWho").textContent = name + " 님 (" + phone + ")";
+  $("rBadge").textContent = r.badge;
+  $("rTitle").innerText = r.title;
+  $("rMsg").textContent = r.msg;
+  const box = $("rPrizes");
+  box.innerHTML = "";
+  (r.prizes || []).forEach(key => {
+    const p = PRIZES[key];
+    const el = document.createElement("div");
+    el.className = "prize";
+    el.innerHTML = '<div class="prize-head"><span class="prize-name"></span><span class="prize-tag"></span></div><div class="prize-items"></div>';
+    el.querySelector(".prize-name").textContent = "🎁 " + p.name;
+    el.querySelector(".prize-tag").textContent = p.tag;
+    el.querySelector(".prize-items").textContent = p.items;
+    box.appendChild(el);
+  });
+  box.style.display = box.children.length ? "" : "none";
+  $("formCard").style.display = "none";
+  if (r.type === "t-win") confetti();
+}
+
+$("back").addEventListener("click", () => {
+  $("resultCard").className = "card result";
+  $("formCard").style.display = "";
+  $("name").value = ""; $("phone").value = "";
+  $("name").focus();
+});
+
+function confetti() {
+  const colors = ["#ff8bc0", "#ffd36e", "#8fd3ff", "#b79cff", "#7cf2c4"];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2 + Math.random() * 2 + "s";
+    c.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
 </script>
 </body>
 </html>
