@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>이벤트 당첨자 조회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#f5f5f4;--card:#fff;--ink:#111;--sub:#6b6b6b;--line:#e4e4e2;--accent:#111;--win:#0a7d45;--winbg:#eaf7f0}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 28px}
+  h1{font-size:24px;margin:0 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--sub);font-size:14px;line-height:1.55;margin:0 0 24px}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+  input{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;background:#fafafa}
+  input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
+  button{width:100%;font:inherit;font-size:16px;font-weight:700;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+  button:disabled{opacity:.5;cursor:wait}
+  .result{margin-top:20px;padding:20px;border-radius:14px;display:none;white-space:pre-line;line-height:1.6;font-size:15px}
+  .result.show{display:block}
+  .result.win{background:var(--winbg);color:var(--win)}
+  .result.lose{background:#f3f3f2;color:#444}
+  .result h2{margin:0 0 10px;font-size:18px}
+  .cat{display:inline-block;background:#fff;border:1px solid #bfe6d0;border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font-weight:700;color:var(--win)}
+  .note{margin-top:12px;color:#2f5f46;font-size:14px}
+  .foot{margin-top:24px;color:var(--sub);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1 id="t"></h1>
+  <p class="sub" id="s"></p>
+  <form id="f" autocomplete="off">
+    <label for="nick">닉네임</label>
+    <input id="nick" required maxlength="50" placeholder="이벤트 참여 시 입력한 닉네임">
+    <label for="p4">전화번호 뒷 4자리</label>
+    <input id="p4" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234">
+    <button id="b" type="submit">조회하기</button>
+  </form>
+  <div class="result" id="r" aria-live="polite"></div>
+  <p class="foot" id="ft"></p>
+</main>
+<script>
+const DATA = {"salt": "r6780xQbcBxYfJjUvv7NJw==", "iter": 150000, "r": {"0f4f397da498f93a765c6e304b6ccccf": ["QuY2Hvfw8aUIAqiK", "A5lA7xZyXvddfhUM6Qy8h9zBa1jBHcXFT+UZcOcGWLHRVQQcxF7N7joothN8tMPMT1WhRswrHJy70NWKntVrhozKaYsY3GMm3qSOvIcP6y0R"], "191e505de70bdcc7ba364221441164cb": ["3s6ox82/ZSNzM/bo", "v6Q8fAeX27xNJr6Vx6kCnDmwmFql0SXi+rqzT99l56SDeiMspiPWXi6CGwfMfkpHcE8BpPIMOjluZL/hg/oFjrwUdb1j5q1m3JHUqqU="], "3ac5a4fdd27b73d0d1e93d326d1e41fd": ["R7a1oyrBPhzQlW+0", "rn2gE3c4ea+R7XSq+m23rC7lzBTNWekCCbffA+k9OMMPZTIygnRt9OSXnSiYabRRYupY1d35BGKC+xhZuTGCpVmCX6oRUwXZ0Zf+JhaTX9M1gS7OvikmBrIhmxrtEDbKgEgy6XDubMVhTB36wySVgaDcFpEgSMj2Wus7nfdOeBTYoFj4Vtg="], "47100e434fb2eb63c778c789125e8608": ["x7ieO5Tzj9q3ZDRE", "shLhXmJ/XHqTydJuv7Jg1SLT3Rh1tAMaumY459IxNjky1Seg+qdAUaAL2BQWiUzBNS634+j2f20P2MW2jMe75M8HUg=="], "4f020e760ff034e443272322f3be50d4": ["mPDWM5F59SaTiT1E", "dG+h+O6JuOHqqmK/hApVyc3NPs1QXuDuA4kdwCpaZVHkGUz1nu/A3C/6i8GHymVBeRWIqZLGci0y7IUzH091hWgb7s7aksh24RmxHQUtm5o="], "63ac1d7e35c430be4f634f6141f2ac2f": ["MPCDlXkN+hRTMT71", "YWgWj9wbieoitFxDr6T/OOzw0VhGwyuE55zLYCBORiMLIhsElHHqrvknFZLymDRZ/CJpDGNxBU4redEUXA1GJQfqizXBf0QmtBvsNOYdqhd0qmGj5lU62Yht4TyLkbqYyPfQhNONHg=="], "6e04fee49ac106b9cca082afe72da8ce": ["cJyuR+CJErMVe2t6", "6G+RozQ4OnpezH7LPrFJtb3s4Paq6/+okMM84CZYjuw5CbTqJVVTKsnP9dmyyoi2szXSO3/9P6cwEtsaTHJTj9KkDOJ5gW2/ksM4DgMmR/he"], "6e413f3003891d2fe23b3543f0e8ee4e": ["24TK+wgiaau9+Gh9", "6f2CGF/+FN04Kevlgp7zZUY1l67IIsZaMg3VZygwKPyXJ8JayoPSppDdIMKJjVIIipJ4DI1YF19hLJhLaWLQgriefkwhg8T/bHuakA=="], "cc8a5ce9468bc39d14d4991f1eb53997": ["41A6o7FTbj9Z3vkl", "WiiQeA1QQgZmtMp36qzTzoAuRxffCYP6fs/eqEatk11jFOsBCZ/PtdsET7upo70f6huq2DTMCuYC+WExE3PpiFEekeTWniz1bR8NfHuKdlQxVQ=="], "e06bb719a88a4a25711e8463f2c47f77": ["o9XgxJHG8f9eVKUO", "yKBVD8ymbp31bUZdoLb01hmAqgZfNLci6MaxpPuOnzSbOXoxX4qvNcXz21B08bHfBF/u5ItGyYqKexFOZnTmssRNdGD6waK3jVq8eQckyQ=="], "fec01643d3fdd5e7f49a6c1e3aea7730": ["JffP96ux7p0MleQb", "FNgitCUwff5CNp7UjiYL14GDaUT343aTyopfOle/w5A3T7Rlj2ve3qYYPjmPN5cWX+x8OXql17POxyInbepuEmGhTu/ZY+PxFsw3R6MkaJYKD+w="]}};
+const CFG = {"title": "이벤트 당첨자 조회", "subtitle": "닉네임과 전화번호 뒷 4자리를 입력하면 당첨 여부를 확인할 수 있어요.", "win_title": "축하해요! 당첨되었어요 🎉", "win_note": "경품 수령 안내는 등록하신 연락처로 개별 발송될 예정이에요.", "lose_text": "아쉽게도 입력하신 정보로 확인된 당첨 내역이 없어요.\n닉네임과 번호를 다시 한번 확인해 주세요.", "footer": "문의: 이벤트 담당자"};
+const $ = id => document.getElementById(id);
+$("t").textContent = CFG.title; $("s").textContent = CFG.subtitle; $("ft").textContent = CFG.footer;
+const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+const salt = ub(DATA.salt);
+
+$("p4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nick = $("nick").value.replace(/\s+/g, "").toLowerCase();
+  const p4 = $("p4").value.replace(/\D/g, "");
+  const r = $("r");
+  if (!nick || p4.length !== 4) return;
+  $("b").disabled = true; $("b").textContent = "확인 중…";
+  let res = null;
+  try {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(nick + "|" + p4), "PBKDF2", false, ["deriveBits"]);
+    const dk = new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: DATA.iter}, base, 384));
+    const rec = DATA.r[hex(dk.slice(0, 16))];
+    if (rec) {
+      const k = await crypto.subtle.importKey("raw", dk.slice(16, 48), "AES-GCM", false, ["decrypt"]);
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: ub(rec[0])}, k, ub(rec[1]));
+      res = JSON.parse(new TextDecoder().decode(pt));
+    }
+  } catch (err) { res = null; }
+  r.replaceChildren(); r.className = "result show";
+  if (res) {
+    r.classList.add("win");
+    const h = document.createElement("h2"); h.textContent = CFG.win_title; r.append(h);
+    const who = document.createElement("div"); who.textContent = res.nick + " 님 당첨 부문"; r.append(who);
+    const cats = document.createElement("div");
+    [...new Set(res.cats)].forEach(c => { const s = document.createElement("span"); s.className = "cat"; s.textContent = c; cats.append(s); });
+    r.append(cats);
+    [CFG.win_note, ...res.notes].filter(Boolean).forEach(t => { const n = document.createElement("div"); n.className = "note"; n.textContent = t; r.append(n); });
+  } else {
+    r.classList.add("lose"); r.textContent = CFG.lose_text;
+  }
+  $("b").disabled = false; $("b").textContent = "조회하기";
+});
+</script>
+</body>
+</html>
