@@ -95,13 +95,25 @@
 
   .confetti { position: fixed; top: -12px; width: 9px; height: 14px; pointer-events: none; z-index: 10; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
+  /* 휴대폰: 단어 중간에서 줄이 끊기지 않도록 */
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  @media (max-width: 460px) {
+    h1 { font-size: 1.25rem; }
+    .sub { font-size: .8rem; }
+    .sub-note { font-size: .72rem; }
+    .card { padding: 24px 16px; }
+    .result h2 { font-size: 1.1rem; }
+    .result p.msg { font-size: .84rem; }
+    .prize { padding: 12px; }
+    .prize-items { font-size: .86rem; }
+  }
 </style>
 </head>
 <body>
 <main>
   <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <h1><span class="brand">MUSIC WAVE</span>뮤직웨이브 출석체크 개근 이벤트<br>당첨 확인하기</h1>
-  <p class="sub">구글폼에 입력하신 성함과 전화번호 뒤 4자리를 입력해주세요.<br><span class="sub-note">(12/19~12/20 구글폼 미접수자는 당첨에서 자동 제외됩니다.)</span></p>
+  <p class="sub">구글폼에 입력하신 성함과 전화번호 뒤 4자리를 입력해주세요.<br><span class="sub-note">(12/19~12/20 구글폼 미접수자는 추첨에서 자동 제외됩니다.)</span></p>
 
   <section class="card" id="formCard">
     <form id="form" novalidate>
@@ -138,12 +150,12 @@
    1) 결과 문구 설정 — 원하는 대로 자유롭게 수정하세요.
    ===================================================================== */
 const PRIZES = {
-  multi:  { name: "다계정 & 뮤웨 개근상", tag: "추첨", items: "무디 싱봉커버/포카 중 1종 + 스티커 2종 4장" },
-  attend: { name: "뮤웨 개근상",          tag: "전원", items: "포메님 3장 + 멍님 3장 = 6장" },
-  near:   { name: "뮤웨 아차상",          tag: "추첨", items: "포메님 2장 + 멍님 2장 = 4장" },
-  limited:{ name: "다계정 개근 감사 선물", tag: "증정", items: "멍님 스티커 3장 + 포메님 스티커 3장 = 6장" }
+  multi:      { name: "다계정 & 뮤웨 개근상", tag: "추첨", items: "무디 싱봉커버/포카 중 1종 + 스티커 2종 4장" },
+  multiLose:  { name: "뮤웨 개근상",          tag: "",     items: "포메님 3장 + 멍님 3장 = 6장" },
+  attend:     { name: "뮤웨 개근상",          tag: "전원", items: "포메님 3장 + 멍님 3장 = 6장" },
+  near:       { name: "뮤웨 아차상",          tag: "추첨", items: "포메님 2장 + 멍님 2장 = 4장" }
 };
-const THANKS = "다시 한번 드라우닝 연간 1위 위한 뮤직웨이브 이벤트에\n참여해주셔서 감사합니다.\n새해 복 많이 받으세요!";
+const THANKS = "다시 한번 드라우닝이벤트팀 뮤직웨이브 출석이벤트에\n참여해주셔서 감사합니다.\n새해 복 많이 받으세요!";
 const WIN_MSG  = "1월 중 배송될 예정입니다.\n" + THANKS;
 const LOSE_MSG = "아쉽지만, 미당첨 입니다.\n" + THANKS;
 const RESULTS = {
@@ -152,10 +164,11 @@ const RESULTS = {
        prizes: ["multi"],
        msg: WIN_MSG },
   2: { type: "t-lose", icon: "🎧", badge: "다계정 & 개근상 미당첨",
-       title: "아쉽게도 다계정 & 개근상 추첨에는\n당첨되지 않으셨습니다.",
-       msg: LOSE_MSG },
+       title: "다계정으로 개근하셨지만\n한정수량으로 아쉽게 미당첨되셨습니다.",
+       prizes: ["multiLose"],
+       msg: "그래도 개근상인 스티커 6장을 드립니다.\n(1월 중 배송예정)\n" + THANKS },
   3: { type: "t-win",  icon: "🎉", badge: "개근상",
-       title: "축하합니다!\n개근상에 당첨되셨습니다!",
+       title: "축하합니다!\n개근해주셔서 감사합니다.",
        prizes: ["attend"],
        msg: WIN_MSG },
   4: { type: "t-near", icon: "🎵", badge: "아차상",
@@ -164,17 +177,14 @@ const RESULTS = {
        msg: WIN_MSG },
   5: { type: "t-lose", icon: "📝", badge: "구글폼 미접수",
        title: "구글폼 접수 내역이\n확인되지 않습니다.",
-       msg: "구글폼이 접수되지 않아 추첨 대상에서 제외되었습니다.\n" + LOSE_MSG },
-  6: { type: "t-near", icon: "💌", badge: "다계정 개근 · 한정수량 미당첨",
-       title: "다계정으로 개근하셨지만\n한정수량으로 아쉽게 미당첨되셨습니다.",
-       msg: LOSE_MSG },
-  7: { type: "t-lose", icon: "🎵", badge: "아차상 미당첨",
+       msg: "구글폼 미접수로 추첨에서 제외되었습니다.\n참여해주셔서 감사합니다.\n새해 복 많이 받으세요!" },
+  6: { type: "t-lose", icon: "🎵", badge: "아차상 미당첨",
        title: "아차상 대상자이시지만\n아쉽게 추첨에서 미당첨되셨습니다.",
        msg: LOSE_MSG }
 };
-const NOT_FOUND = { type: "t-none", icon: "🔍", badge: "이벤트 응모 내역 없음",
-  title: "혹시 구글폼 접수를 하지 않으셨나요?",
-  msg: "다시 한번 이름과 전화번호 뒤 4자리를 확인해 주세요.\n(이름은 구글폼에 입력하신 그대로 입력해 주세요.)\n\n혹시 오류가 있다면 드라우닝이벤트팀 오픈카톡 또는\nx, 베리즈, 인스타그램에 댓글 또는 DM 보내주세요!" };
+// 명단에 없는 사람: "구글폼 미접수" 화면에 재확인·문의 안내를 더해서 보여줍니다.
+const NOT_FOUND = { ...RESULTS[5],
+  msg: "이름과 전화번호 뒤 4자리를 다시 확인해 주세요.\n\n혹시 오류가 있다면 드라우닝이벤트팀 오픈카톡 또는\nX 드라우닝이벤트팀으로 DM 보내주세요!" };
 
 /* =====================================================================
    2) 당첨자 명단 — 개인정보 보호를 위해 이름/번호 대신 해시값만 저장합니다.
@@ -182,13 +192,14 @@ const NOT_FOUND = { type: "t-none", icon: "🔍", badge: "이벤트 응모 내�
    ===================================================================== */
 const SALT = "musicwave-attend-2026";
 const WINNERS = {
-  "bbe65733e32a8619bd19d67d581f7a0831c07eb4c6d23d18adf7d800fe15947a": 1,
-  "3731ad97662651729e058bc7088705907641c5d38c3a72a9a9b69bedcccc6a8a": 3,
-  "bf5f62e120e3ef373368de8d6e87ccd6153d46f63f055aa42d6285044fa86539": 2,
-  "c9e7e1a01da2ea3cbb0c05cdb54aa19b6ec2901afa7559bf67d3f04c0131f7b1": 4,
+  "bbe65733e32a8619bd19d67d581f7a0831c07eb4c6d23d18adf7d800fe15947a": [1, "19725341c8e999ed35fbd1b8"],
+  "bf5f62e120e3ef373368de8d6e87ccd6153d46f63f055aa42d6285044fa86539": [2, "abea93ca8e1c64169c"],
+  "b3b412805c3971421b37b6f012ee1f4354ca17a8c3c9b96e0393df1970f6fcee": [2, "f766e2d3c3ca5ab93b8088f9000abcbc21"],
+  "3731ad97662651729e058bc7088705907641c5d38c3a72a9a9b69bedcccc6a8a": [3, "e566fc3462aae3f9a5"],
+  "c9e7e1a01da2ea3cbb0c05cdb54aa19b6ec2901afa7559bf67d3f04c0131f7b1": [4, "26f499573318cbe2bf"],
   "baff6b064e7b67aba04f26e8cf368c05a9658ddb70a5fdf3aeadbde647615775": 5,
-  "b3b412805c3971421b37b6f012ee1f4354ca17a8c3c9b96e0393df1970f6fcee": 6,
-  "3837c05bda3adf424a367377481018ea114c2ca5f3196cdc177a5a35c670c913": 7
+  "3837c05bda3adf424a367377481018ea114c2ca5f3196cdc177a5a35c670c913": [6, "235361b1f977c36d1a1a3aea"],
+  "55f0c96ccd3525636e91bf1031a09d59f809a881d243f56b30060f6f61edbb7e": [1, "5c1335ec06e272836df195dd"]
 };
 
 /* ===================================================================== */
@@ -227,6 +238,37 @@ function sha256js(bytes) {
   return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
 }
 
+// 닉네임 풀기: 본인의 이름+뒤4자리를 맞게 입력해야만 풀립니다.
+async function nickBytes(bytes, name, phone) {
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 32) {
+    const k = await sha256("nick|" + SALT + "|" + name + "|" + phone + "|" + i / 32);
+    for (let j = i; j < Math.min(i + 32, bytes.length); j++) out[j] = bytes[j] ^ parseInt(k.substr((j - i) * 2, 2), 16);
+  }
+  return out;
+}
+async function readNick(hex, name, phone) {
+  if (!hex) return "";
+  const b = Uint8Array.from(hex.match(/[0-9a-f]{2}/g), h => parseInt(h, 16));
+  return new TextDecoder().decode(await nickBytes(b, name, phone));
+}
+
+// 이름 가리기: 김하나 → 김*나, 김하 → 김*, 남궁하나 → 남**나
+function maskName(name) {
+  const c = [...name];
+  if (c.length < 2) return name;
+  if (c.length === 2) return c[0] + "*";
+  return c[0] + "*".repeat(c.length - 2) + c[c.length - 1];
+}
+
+// 제목에 닉네임 붙이기
+function titleFor(r, nick) {
+  if (!nick) return r.title;
+  if (r.title.startsWith("축하합니다!")) return nick + "님, " + r.title;
+  if (r.msg === WIN_MSG) return nick + "님, 축하합니다!\n" + r.title;
+  return nick + "님,\n" + r.title;
+}
+
 $("phone").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
 
 $("form").addEventListener("submit", async e => {
@@ -242,17 +284,17 @@ $("form").addEventListener("submit", async e => {
   await new Promise(r => setTimeout(r, 600));
   $("btn").disabled = false; $("btn").textContent = "당첨 확인하기";
 
-  const code = WINNERS[hash];
-  show(RESULTS[code] || NOT_FOUND, name, phone);
+  const [code, nickHex] = [].concat(WINNERS[hash]);   // 1 또는 [1, "암호화된 닉네임"]
+  show(RESULTS[code] || NOT_FOUND, name, phone, await readNick(nickHex, name, phone));
 });
 
-function show(r, name, phone) {
+function show(r, name, phone, nick) {
   const card = $("resultCard");
   card.className = "card result show " + r.type;
   $("rIcon").textContent = r.icon;
-  $("rWho").textContent = name + " 님 (" + phone + ")";
+  $("rWho").textContent = maskName(name) + " 님 (" + phone + ")";
   $("rBadge").textContent = r.badge;
-  $("rTitle").innerText = r.title;
+  $("rTitle").innerText = titleFor(r, nick);
   $("rMsg").textContent = r.msg;
   const box = $("rPrizes");
   box.innerHTML = "";
@@ -262,7 +304,7 @@ function show(r, name, phone) {
     el.className = "prize";
     el.innerHTML = '<div class="prize-head"><span class="prize-name"></span><span class="prize-tag"></span></div><div class="prize-items"></div>';
     el.querySelector(".prize-name").textContent = "🎁 " + p.name;
-    el.querySelector(".prize-tag").textContent = p.tag;
+    if (p.tag) el.querySelector(".prize-tag").textContent = p.tag; else el.querySelector(".prize-tag").remove();
     el.querySelector(".prize-items").textContent = p.items;
     box.appendChild(el);
   });
